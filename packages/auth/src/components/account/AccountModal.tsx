@@ -32,6 +32,7 @@ export interface AccountModalProps {
   onClose: () => void;
   initialView?: AccountView;
   onThemeChange?: (theme: string) => void;
+  showAppearance?: boolean;
 }
 
 export function AccountModal({
@@ -39,6 +40,7 @@ export function AccountModal({
   onClose,
   initialView = "overview",
   onThemeChange,
+  showAppearance = true,
 }: AccountModalProps) {
   const [view, setView] = useState<AccountView>(initialView);
 
@@ -58,7 +60,7 @@ export function AccountModal({
     sessions: <Sessions />,
     security: <Security />,
     connections: <Connections />,
-    settings: <Settings onThemeChange={onThemeChange} />,
+    settings: <Settings onThemeChange={onThemeChange} showAppearance={showAppearance} />,
   }[view];
 
   return (
