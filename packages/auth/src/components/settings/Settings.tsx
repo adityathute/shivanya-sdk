@@ -9,9 +9,10 @@ import { useAuthAction } from "../../hooks/useAuthAction";
 
 export interface SettingsProps {
   onThemeChange?: (theme: string) => void;
+  showAppearance?: boolean;
 }
 
-export function Settings({ onThemeChange }: SettingsProps) {
+export function Settings({ onThemeChange, showAppearance = true }: SettingsProps) {
   const { user, updateSettings, refreshUser } = useAuth();
 
   const [theme, setTheme] = useState(user?.settings?.theme ?? "light");
@@ -104,61 +105,63 @@ export function Settings({ onThemeChange }: SettingsProps) {
             </Typography>
 
             <Typography as="p" variant="body" size="xs" color="muted">
-              Control your account experience and appearance.
+              {showAppearance ? "Control your account experience and appearance." : "Control your account experience."}
             </Typography>
           </div>
         </div>
       </div>
 
-      <section className="shivanya-settings-card">
-        <div className="shivanya-settings-card-header">
-          <Typography as="h4" variant="body" weight="semibold">
-            Appearance
-          </Typography>
-
-          <Typography as="p" variant="caption" color="muted">
-            Choose how ShivanyaMS should appear on your device.
-          </Typography>
-        </div>
-
-        <div className="shivanya-settings-appearance-row">
-          <div className="shivanya-settings-field">
-            <Select
-              label="Theme"
-              value={theme}
-              onChange={handleThemeChange}
-              fullWidth
-            >
-              <option value="system">System</option>
-              <option value="light">Light</option>
-              <option value="dark">Dark</option>
-            </Select>
+      {showAppearance && (
+        <section className="shivanya-settings-card">
+          <div className="shivanya-settings-card-header">
+            <Typography as="h4" variant="body" weight="semibold">
+              Appearance
+            </Typography>
+  
+            <Typography as="p" variant="caption" color="muted">
+              Choose how ShivanyaMS should appear on your device.
+            </Typography>
           </div>
-
-          <div className="shivanya-settings-actions">
-            <Button
-              variant="outline"
-              loading={updateAppearance.loading}
-              onClick={applyAppearance}
-            >
-              Apply appearance
-            </Button>
+  
+          <div className="shivanya-settings-appearance-row">
+            <div className="shivanya-settings-field">
+              <Select
+                label="Theme"
+                value={theme}
+                onChange={handleThemeChange}
+                fullWidth
+              >
+                <option value="system">System</option>
+                <option value="light">Light</option>
+                <option value="dark">Dark</option>
+              </Select>
+            </div>
+  
+            <div className="shivanya-settings-actions">
+              <Button
+                variant="outline"
+                loading={updateAppearance.loading}
+                onClick={applyAppearance}
+              >
+                Apply appearance
+              </Button>
+            </div>
           </div>
-        </div>
-
-        {themeSuccess && (
-          <Typography as="p" variant="caption" color="success">
-            Appearance updated successfully.
-          </Typography>
-        )}
-
-        {updateAppearance.error &&
-          !Object.keys(updateAppearance.fieldErrors).length && (
-            <Typography as="p" variant="caption" color="danger">
-              {updateAppearance.error}
+  
+          {themeSuccess && (
+            <Typography as="p" variant="caption" color="success">
+              Appearance updated successfully.
             </Typography>
           )}
-      </section>
+  
+          {updateAppearance.error &&
+            !Object.keys(updateAppearance.fieldErrors).length && (
+              <Typography as="p" variant="caption" color="danger">
+                {updateAppearance.error}
+              </Typography>
+            )}
+        </section>
+      )}
 
       <section className="shivanya-settings-card">
         <div className="shivanya-settings-card-header">
