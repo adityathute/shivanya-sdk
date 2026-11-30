@@ -97,6 +97,7 @@ export { KeyIcon } from "./KeyIcon";
 export { LayersIcon } from "./LayersIcon";
 export { LayoutIcon } from "./LayoutIcon";
 export { LikeIcon } from "./LikeIcon";
+export { LinkedInIcon } from "./LinkedInIcon";
 export { LinkIcon } from "./LinkIcon";
 export { ListIcon } from "./ListIcon";
 export { ListsIcon } from "./ListsIcon";
