@@ -83,3 +83,16 @@
     margin-top: 24px;
   }
 }
+
+/* Allow long auth forms to scroll without displaying a scrollbar. */
+.shivanya-auth-modal > .shivanya-modal-body {
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.shivanya-auth-modal > .shivanya-modal-body::-webkit-scrollbar {
+  display: none;
+}
