@@ -1,6 +1,7 @@
+
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   MonitorIcon,
   SettingsIcon,
@@ -33,24 +34,50 @@ export function UserDropdown({
   const { user, loading, isAuthenticated, logout } = useAuth();
 
   const [open, setOpen] = useState(false);
+
   const dropdownRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
+
+  const closeMenu = useCallback(() => {
+    if (menuRef.current?.contains(document.activeElement)) {
+      triggerRef.current?.focus();
+    }
+
+    setOpen(false);
+  }, []);
 
   useEffect(() => {
+    if (!open) return;
+
     function handleClickOutside(event: MouseEvent) {
       if (
         dropdownRef.current &&
         !dropdownRef.current.contains(event.target as Node)
       ) {
-        setOpen(false);
+        closeMenu();
+      }
+    }
+
+    function handleKeyDown(event: KeyboardEvent) {
+      if (
+        event.key === "Escape" &&
+        dropdownRef.current?.contains(document.activeElement)
+      ) {
+        event.preventDefault();
+        triggerRef.current?.focus();
+        closeMenu();
       }
     }
 
     document.addEventListener("mousedown", handleClickOutside);
+    document.addEventListener("keydown", handleKeyDown);
 
     return () => {
       document.removeEventListener("mousedown", handleClickOutside);
+      document.removeEventListener("keydown", handleKeyDown);
     };
-  }, []);
+  }, [open, closeMenu]);
 
   if (loading) {
     return null;
@@ -65,48 +92,56 @@ export function UserDropdown({
     user?.email?.trim() ||
     "User";
 
-  const initials =
-    `${firstName.charAt(0)}${lastName.charAt(0)}`.toUpperCase() ||
-    fullName
-      .split(" ")
-      .filter(Boolean)
-      .slice(0, 2)
-      .map((part) => part.charAt(0))
-      .join("")
-      .toUpperCase() ||
-    "U";
-
   const navigate = (view: UserDropdownView) => {
-    setOpen(false);
+    closeMenu();
     onNavigate?.(view);
   };
 
   const handleLogin = () => {
-    setOpen(false);
+    closeMenu();
     onLogin?.();
   };
 
   const handleRegister = () => {
-    setOpen(false);
+    closeMenu();
     onRegister?.();
   };
 
   const handleLogout = async () => {
-    setOpen(false);
+    closeMenu();
     await logout();
   };
 
+  const handleToggle = () => {
+    if (open) {
+      closeMenu();
+    } else {
+      setOpen(true);
+    }
+  };
+
   return (
-    <div ref={dropdownRef} className="shivanya-user-dropdown">
+    <div
+      ref={dropdownRef}
+      className="shivanya-user-dropdown"
+      onBlur={(event) => {
+        if (
+          open &&
+          !event.currentTarget.contains(event.relatedTarget as Node | null)
+        ) {
+          setOpen(false);
+        }
+      }}
+    >
       <button
+        ref={triggerRef}
         type="button"
         className={`shivanya-user-dropdown-trigger ${
           open ? "shivanya-user-dropdown-trigger-open" : ""
         }`}
-        onClick={() => setOpen((value) => !value)}
+        onClick={handleToggle}
         aria-expanded={open}
-        aria-haspopup="menu"
-        aria-label="Open account menu"
+        aria-label={open ? "Close account menu" : "Open account menu"}
       >
         {isAuthenticated ? (
           <Avatar
@@ -122,13 +157,17 @@ export function UserDropdown({
       </button>
 
       <div
+        ref={menuRef}
         className={`shivanya-user-dropdown-menu ${
           open ? "shivanya-user-dropdown-menu-open" : ""
         }`}
-        role="menu"
+        inert={!open}
         aria-hidden={!open}
       >
-        <span className="shivanya-user-dropdown-arrow" />
+        <span
+          className="shivanya-user-dropdown-arrow"
+          aria-hidden="true"
+        />
 
         {isAuthenticated ? (
           <>
@@ -162,7 +201,6 @@ export function UserDropdown({
               type="button"
               className="shivanya-user-dropdown-item"
               onClick={() => navigate("profile")}
-              role="menuitem"
             >
               <span className="shivanya-user-dropdown-item-icon profile">
                 <UserCheckIcon size="sm" />
@@ -175,7 +213,6 @@ export function UserDropdown({
               type="button"
               className="shivanya-user-dropdown-item"
               onClick={() => navigate("sessions")}
-              role="menuitem"
             >
               <span className="shivanya-user-dropdown-item-icon sessions">
                 <MonitorIcon size="sm" />
@@ -190,7 +227,6 @@ export function UserDropdown({
               type="button"
               className="shivanya-user-dropdown-item"
               onClick={() => navigate("settings")}
-              role="menuitem"
             >
               <span className="shivanya-user-dropdown-item-icon settings">
                 <SettingsIcon size="sm" />
@@ -205,7 +241,6 @@ export function UserDropdown({
               type="button"
               className="shivanya-user-dropdown-item shivanya-user-dropdown-logout"
               onClick={handleLogout}
-              role="menuitem"
             >
               <span className="shivanya-user-dropdown-item-icon logout">
                 <LogoutIcon size="sm" />
@@ -220,7 +255,6 @@ export function UserDropdown({
               type="button"
               className="shivanya-user-dropdown-item"
               onClick={handleLogin}
-              role="menuitem"
             >
               <span className="shivanya-user-dropdown-item-icon profile">
                 <LoginIcon size="sm" />
@@ -233,7 +267,6 @@ export function UserDropdown({
               type="button"
               className="shivanya-user-dropdown-item"
               onClick={handleRegister}
-              role="menuitem"
             >
               <span className="shivanya-user-dropdown-item-icon settings">
                 <UserPlusIcon size="sm" />
