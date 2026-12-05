@@ -11,6 +11,10 @@ import {
   Modal,
   Sidebar,
   SidebarItem,
+  Dropdown,
+  DropdownTrigger,
+  DropdownContent,
+  DropdownItem,
 } from "shivanya-ui";
 import { Profile } from "../profile/Profile";
 import { Sessions } from "../sessions/Sessions";
@@ -43,15 +47,40 @@ export function AccountModal({
   showAppearance = true,
 }: AccountModalProps) {
   const [view, setView] = useState<AccountView>(initialView);
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  useEffect(() => {
+    const desktop = window.matchMedia("(min-width: 701px)");
+    const closeOnDesktop = () => { if (desktop.matches) setMenuOpen(false); };
+    desktop.addEventListener("change", closeOnDesktop);
+    return () => desktop.removeEventListener("change", closeOnDesktop);
+  }, []);
 
   useEffect(() => {
     if (open) {
       setView(initialView);
     }
+    setMenuOpen(false);
   }, [open, initialView]);
 
   const navigate = (next: AccountView) => {
     setView(next);
+    setMenuOpen(false);
+  };
+
+  const navigation = [
+    { view: "overview", label: "Overview", Icon: HomeIcon },
+    { view: "profile", label: "Profile", Icon: UserIcon },
+    { view: "sessions", label: "Sessions", Icon: HistoryIcon },
+    { view: "security", label: "Security", Icon: ShieldCheckIcon },
+    { view: "connections", label: "Connections", Icon: LinkIcon },
+    { view: "settings", label: "Settings", Icon: SettingsIcon },
+  ] as const;
+  const current = navigation.find(item => item.view === view) ?? navigation[0];
+  const CurrentIcon = current.Icon;
+  const close = () => {
+    setMenuOpen(false);
+    onClose();
   };
 
   const content = {
@@ -66,7 +95,8 @@ export function AccountModal({
   return (
     <Modal
       open={open}
-      onClose={onClose}
+      onClose={close}
+      closeOnEscape={!menuOpen}
       title="Account"
       size="xl"
       radius="md"
@@ -76,55 +106,49 @@ export function AccountModal({
       <div className="shivanya-account-layout">
         <aside className="shivanya-account-sidebar">
           <Sidebar variant="default" size="md">
-            <SidebarItem
-              active={view === "overview"}
-              onClick={() => navigate("overview")}
-              icon={<HomeIcon size="sm" />}
-            >
-              Overview
-            </SidebarItem>
-
-            <SidebarItem
-              active={view === "profile"}
-              onClick={() => navigate("profile")}
-              icon={<UserIcon size="sm" />}
-            >
-              Profile
-            </SidebarItem>
-
-            <SidebarItem
-              active={view === "sessions"}
-              onClick={() => navigate("sessions")}
-              icon={<HistoryIcon size="sm" />}
-            >
-              Sessions
-            </SidebarItem>
-
-            <SidebarItem
-              active={view === "security"}
-              onClick={() => navigate("security")}
-              icon={<ShieldCheckIcon size="sm" />}
-            >
-              Security
-            </SidebarItem>
-
-            <SidebarItem
-              active={view === "connections"}
-              onClick={() => navigate("connections")}
-              icon={<LinkIcon size="sm" />}
-            >
-              Connections
-            </SidebarItem>
-
-            <SidebarItem
-              active={view === "settings"}
-              onClick={() => navigate("settings")}
-              icon={<SettingsIcon size="sm" />}
-            >
-              Settings
-            </SidebarItem>
+            {navigation.map(({ view: target, label, Icon }) => (
+              <SidebarItem
+                key={target}
+                active={view === target}
+                onClick={() => navigate(target)}
+                icon={<Icon size="sm" />}
+              >
+                {label}
+              </SidebarItem>
+            ))}
           </Sidebar>
         </aside>
+        <div className="shivanya-account-mobile-navigation">
+          <Dropdown
+            size="sm"
+            placement="bottomEnd"
+            open={menuOpen}
+            onOpenChange={setMenuOpen}
+            closeOnSelect
+            closeOnEscape
+            closeOnOutsideClick
+          >
+            <DropdownTrigger aria-label={`Account section: ${current.label}`}>
+              <span className="shivanya-account-current-view">
+                <CurrentIcon size="sm" />
+                {current.label}
+              </span>
+            </DropdownTrigger>
+            <DropdownContent aria-label="Account sections">
+              {navigation.map(({ view: target, label, Icon }) => (
+                <DropdownItem
+                  key={target}
+                  icon={<Icon size="sm" />}
+                  active={view === target}
+                  aria-current={view === target ? "page" : undefined}
+                  onClick={() => navigate(target)}
+                >
+                  {label}
+                </DropdownItem>
+              ))}
+            </DropdownContent>
+          </Dropdown>
+        </div>
 
         <main className="shivanya-account-content">
           {content}
