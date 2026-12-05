@@ -98,6 +98,39 @@
   .shivanya-account-mobile-navigation .dropdownTrigger {
     min-width: 0;
     max-width: 100%;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding-inline: 12px;
+    line-height: 1;
+  }
+
+  .shivanya-account-mobile-navigation .dropdownTrigger > .dropdownLabel {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 1 auto;
+  }
+
+  .shivanya-account-mobile-navigation .shivanya-account-current-view {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    line-height: 1;
+  }
+
+  .shivanya-account-mobile-navigation .shivanya-account-current-view svg {
+    display: block;
+    flex-shrink: 0;
+  }
+
+  .shivanya-account-mobile-navigation .dropdownTrigger > .dropdownArrow {
+    align-self: center;
+    transform: translateY(-1px) rotate(45deg);
+  }
+
+  .shivanya-account-mobile-navigation .dropdownTrigger > .dropdownArrow.is-open {
+    transform: translateY(1px) rotate(225deg);
   }
 
   .shivanya-account-mobile-navigation .dropdownContent {
