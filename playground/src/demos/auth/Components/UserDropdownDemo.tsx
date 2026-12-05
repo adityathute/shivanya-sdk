@@ -3,6 +3,8 @@
 import { useState } from "react";
 import {
   AuthModal,
+  AccountModal,
+  type AccountView,
   AuthProvider,
   UserDropdown,
   useAuth,
@@ -15,6 +17,7 @@ function UserDropdownTest() {
   const { loading } = useAuth();
 
   const [modalOpen, setModalOpen] = useState(false);
+  const [accountView, setAccountView] = useState<AccountView | null>(null);
 
   if (loading) {
     return (
@@ -29,7 +32,7 @@ function UserDropdownTest() {
   }
 
   const handleNavigate = (view: UserDropdownView) => {
-    console.log(`Navigate to ${view}`);
+    setAccountView(view);
   };
 
   return (
@@ -42,6 +45,11 @@ function UserDropdownTest() {
         />
       </div>
 
+      <AccountModal
+        open={accountView !== null}
+        initialView={accountView ?? "overview"}
+        onClose={() => setAccountView(null)}
+      />
       <AuthModal
         open={modalOpen}
         onClose={() => setModalOpen(false)}
