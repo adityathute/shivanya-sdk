@@ -4,7 +4,8 @@ import { forwardRef, useState } from "react";
 import { IconButton } from "../../foundation/IconButton/IconButton";
 import { CloseIcon } from "../../../icons/icons/CloseIcon";
 
-export const Alert = forwardRef<HTMLDivElement, AlertProps>(
+export const Alert = /*#__PURE__*/ (() => {
+const component = forwardRef<HTMLDivElement, AlertProps>(
   function Alert(
     {
       title,
@@ -109,4 +110,6 @@ export const Alert = forwardRef<HTMLDivElement, AlertProps>(
   },
 );
 
-Alert.displayName = "Alert";
+component.displayName = "Alert";
+return component;
+})();

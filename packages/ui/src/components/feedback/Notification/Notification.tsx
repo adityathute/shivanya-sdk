@@ -4,7 +4,8 @@ import { forwardRef, useEffect, useState } from "react";
 import { IconButton } from "../../foundation/IconButton/IconButton";
 import { CloseIcon } from "../../../icons/icons/CloseIcon";
 
-export const Notification = forwardRef<
+export const Notification = /*#__PURE__*/ (() => {
+const component = forwardRef<
   HTMLDivElement,
   NotificationProps
 >(function Notification(
@@ -92,7 +93,9 @@ export const Notification = forwardRef<
   );
 });
 
-Notification.displayName = "Notification";
+component.displayName = "Notification";
+return component;
+})();
 
 function NotificationTimer({
   duration,

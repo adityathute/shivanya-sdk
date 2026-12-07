@@ -41,6 +41,10 @@ test("small SDK consumer retains selected exports and CSS; reports unused module
   const unusedIcons = modules.filter(id => /\/icons\/icons\/[^/]+\.js$/.test(id) && !id.endsWith("/ArrowRightIcon.js") && !id.endsWith("/index.js"));
   const unusedCharts = modules.filter(id => /\/charts\/(DonutChart|PieChart|BarChart)\/[^/]+\.js$/.test(id));
   const docs = modules.filter(id => /\.docs\.js$/.test(id));
+  // Guard the verified improvement without depending on an exact minifier output.
+  assert.equal(docs.length, 0, "Unused documentation retained");
+  assert.ok(unusedCharts.length <= 1, "Unused chart modules regressed");
+  assert.ok(Buffer.byteLength(code) <= 135666, "Bundle exceeds original baseline");
   console.log(JSON.stringify({
     javascriptBytes: Buffer.byteLength(code),
     javascriptGzipBytes: gzipSync(code).length,
