@@ -9,8 +9,9 @@
     "dist"
   ],
   "scripts": {
-    "build": "tsc",
-    "test": "pnpm build && node --test tests/*.test.mjs"
+    "build": "node ../../scripts/clean-dist.mjs && tsc",
+    "test": "pnpm build && node --test tests/*.test.mjs",
+    "build:release": "node ../../scripts/clean-dist.mjs && tsc --sourceMap false --declarationMap false"
   },
   "devDependencies": {
     "typescript": "^7.0.2"

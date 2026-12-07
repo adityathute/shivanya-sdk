@@ -16,8 +16,9 @@
     "dist"
   ],
   "scripts": {
-    "build": "tsc && node scripts/copy-assets.mjs",
-    "test": "pnpm build && node --test tests/*.test.mjs"
+    "build": "node ../../scripts/clean-dist.mjs && tsc && node scripts/copy-assets.mjs",
+    "test": "pnpm build && node --test tests/*.test.mjs",
+    "build:release": "node ../../scripts/clean-dist.mjs && tsc --sourceMap false --declarationMap false && node scripts/copy-assets.mjs"
   },
   "dependencies": {
     "shivanya-ui": "workspace:*"

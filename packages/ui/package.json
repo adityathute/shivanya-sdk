@@ -20,8 +20,9 @@
     "dist"
   ],
   "scripts": {
-    "build": "node scripts/generate-icons.mjs && tsc && node scripts/copy-assets.mjs",
-    "test": "pnpm build && node --test tests/*.test.mjs"
+    "build": "node ../../scripts/clean-dist.mjs && node scripts/generate-icons.mjs && tsc && node scripts/copy-assets.mjs",
+    "test": "pnpm build && node --test tests/*.test.mjs",
+    "build:release": "node ../../scripts/clean-dist.mjs && node scripts/generate-icons.mjs && tsc --sourceMap false --declarationMap false && node scripts/copy-assets.mjs"
   },
   "peerDependencies": {
     "react": "^18.0.0 || ^19.0.0",

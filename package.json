@@ -4,7 +4,8 @@
   "description": "Shivanya SDK monorepo",
   "scripts": {
     "build": "pnpm -r build",
-    "test": "pnpm --filter shivanya-core test && pnpm --filter shivanya-ai test && pnpm --filter shivanya-ui test && pnpm --filter shivanya-shell test && pnpm --filter shivanya-auth test && pnpm --filter playground test"
+    "test": "pnpm --filter shivanya-core test && pnpm --filter shivanya-ai test && pnpm --filter shivanya-ui test && pnpm --filter shivanya-shell test && pnpm --filter shivanya-auth test && pnpm --filter playground test",
+    "build:release": "pnpm -r --filter \"./packages/*\" run build:release"
   },
   "repository": {
     "type": "git",
