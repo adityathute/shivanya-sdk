@@ -329,6 +329,6 @@ function DonutChart(
 }
 
 export default /*#__PURE__*/ (() => {
-  DonutChart.displayName = "DonutChart";
+  Object.assign(DonutChart, { displayName: "DonutChart" });
   return memo(forwardRef(DonutChart));
 })();
