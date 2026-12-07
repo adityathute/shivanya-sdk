@@ -7,7 +7,8 @@
     "test": "pnpm --filter shivanya-core test && pnpm --filter shivanya-ai test && pnpm --filter shivanya-ui test && pnpm --filter shivanya-shell test && pnpm --filter shivanya-auth test && pnpm --filter playground test",
     "build:release": "pnpm -r --filter \"./packages/*\" run build:release",
     "audit:unused": "node scripts/audit-unused.mjs",
-    "audit:css": "node scripts/audit-css.mjs"
+    "audit:css": "node scripts/audit-css.mjs",
+    "audit:css-rules": "node scripts/audit-css-rules.mjs"
   },
   "repository": {
     "type": "git",
