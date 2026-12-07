@@ -1,7 +1,14 @@
 import type { ContainerProps } from "./Container.types";
 import { CONTAINER_DEFAULTS, containerElements, containerPaddings, containerSizes } from "./config";
 
-export function getContainerProps(props: ContainerProps = {}) {
+type ContainerResolvedProps = Omit<ContainerProps, "as" | "size" | "padding" | "centered"> & {
+  as: NonNullable<ContainerProps["as"]>;
+  size: string;
+  padding: string;
+  centered: boolean;
+};
+
+export function getContainerProps(props: ContainerProps = {}): ContainerResolvedProps {
   const mergedProps = { ...CONTAINER_DEFAULTS, ...props };
   return {
     ...mergedProps,

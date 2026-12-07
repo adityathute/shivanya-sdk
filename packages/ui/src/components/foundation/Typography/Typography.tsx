@@ -1,4 +1,4 @@
-import { createElement } from "react";
+import { createElement, type DOMElement, type HTMLAttributes } from "react";
 
 import type {
   TypographyProps,
@@ -15,7 +15,7 @@ function Typography({
   className,
   children,
   ...props
-}: TypographyProps) {
+}: TypographyProps): DOMElement<HTMLAttributes<HTMLElement>, HTMLElement> {
   const classes = [
     "shivanya-typography",
     `shivanya-typography-${variant}`,

@@ -1,7 +1,13 @@
 import type { AspectRatioProps } from "./AspectRatio.types";
 import { ASPECT_RATIO_DEFAULTS, aspectRatioElements, aspectRatios } from "./config";
 
-export function getAspectRatioProps(props: AspectRatioProps = {}) {
+type AspectRatioResolvedProps = Omit<AspectRatioProps, "as" | "ratio" | "ratioValue"> & {
+  as: NonNullable<AspectRatioProps["as"]>;
+  ratio: string | undefined;
+  ratioValue: string | number;
+};
+
+export function getAspectRatioProps(props: AspectRatioProps = {}): AspectRatioResolvedProps {
   const mergedProps = { ...ASPECT_RATIO_DEFAULTS, ...props };
   return {
     ...mergedProps,
