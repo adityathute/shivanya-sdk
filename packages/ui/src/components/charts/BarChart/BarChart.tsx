@@ -1,5 +1,5 @@
 "use client";
-import { memo, useMemo, useRef } from "react";
+import { memo, useRef } from "react";
 import type { BarChartProps } from "./BarChart.types";
 import { barChartDefaultProps } from "./config";
 import { isDisabled,isEmpty,isLoading } from "./utils";

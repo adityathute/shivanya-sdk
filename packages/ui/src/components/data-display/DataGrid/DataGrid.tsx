@@ -13,7 +13,6 @@ import type {
 } from "react";
 
 import type {
-  DataGridColumn,
   DataGridProps,
   DataGridSortState,
 } from "./DataGrid.types";

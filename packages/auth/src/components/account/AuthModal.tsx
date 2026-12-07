@@ -4,9 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import {
   CloseIcon,
   IconButton,
-  LockIcon,
   Modal,
-  Typography,
 } from "shivanya-ui";
 import { useAuth } from "../../hooks/useAuth";
 import type { AuthFeature } from "../../client/types";

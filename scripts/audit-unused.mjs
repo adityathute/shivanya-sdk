@@ -8,10 +8,16 @@ let failed = false;
 for (const name of packages) {
   const cwd = join(root, "packages", name);
   console.log("\n=== " + name + " unused-code audit ===");
-  const result = spawnSync(process.platform === "win32" ? "pnpm.cmd" : "pnpm", [
+  const args = [
     "exec", "tsc", "--project", "tsconfig.json", "--noEmit",
     "--noUnusedLocals", "--noUnusedParameters", "--pretty", "false",
-  ], { cwd, shell: process.platform === "win32", encoding: "utf8", maxBuffer: 16 * 1024 * 1024 });
+  ];
+  // All command tokens are fixed above; no user input is interpolated.
+  const windows = process.platform === "win32";
+  const options = { cwd, encoding: "utf8", maxBuffer: 16 * 1024 * 1024 };
+  const result = windows
+    ? spawnSync(process.env.ComSpec || "cmd.exe", ["/d", "/c", "pnpm.cmd " + args.join(" ")], options)
+    : spawnSync("pnpm", args, options);
   if (result.error) throw result.error;
   if (result.stdout) process.stdout.write(result.stdout);
   if (result.stderr) process.stderr.write(result.stderr);

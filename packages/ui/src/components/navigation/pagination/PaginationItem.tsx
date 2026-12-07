@@ -1,6 +1,6 @@
 "use client";
 
-import React, { forwardRef, memo } from "react";
+import { forwardRef, memo } from "react";
 import { cn, mergeProps } from "../../../utils";
 const PaginationItem = forwardRef<HTMLButtonElement, any>(
   function PaginationItem(props, ref) {

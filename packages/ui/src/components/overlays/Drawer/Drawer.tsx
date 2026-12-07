@@ -11,7 +11,6 @@ import {
   getDrawerPosition,
   getDrawerRadius,
   getDrawerSize,
-  getDrawerState,
   getDrawerVariant,
   isDrawerDisabled,
   isDrawerOpen,

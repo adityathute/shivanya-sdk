@@ -1,6 +1,6 @@
 "use client";
 
-import React, { forwardRef, memo } from "react";
+import { forwardRef, memo } from "react";
 import { cn, mergeProps } from "../../../utils";
 const NavbarItem = forwardRef<HTMLElement, any>(
   function NavbarItem(props, ref) {

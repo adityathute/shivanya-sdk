@@ -1,6 +1,6 @@
 "use client";
 
-import React, { forwardRef, memo } from "react";
+import { forwardRef, memo } from "react";
 import { cn, mergeProps } from "../../../utils";
 const SidebarItem = forwardRef<HTMLElement, any>(
   function SidebarItem(props, ref) {
