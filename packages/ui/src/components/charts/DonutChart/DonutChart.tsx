@@ -328,6 +328,7 @@ function DonutChart(
   );
 }
 
-DonutChart.displayName = "DonutChart";
-
-export default /*#__PURE__*/ memo(/*#__PURE__*/ forwardRef(DonutChart));
+export default /*#__PURE__*/ (() => {
+  DonutChart.displayName = "DonutChart";
+  return memo(forwardRef(DonutChart));
+})();
