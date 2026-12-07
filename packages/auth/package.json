@@ -17,7 +17,7 @@
   ],
   "scripts": {
     "build": "node ../../scripts/clean-dist.mjs && tsc && node scripts/copy-assets.mjs",
-    "test": "pnpm build && node --test --experimental-loader ./tests/resolve-extension.mjs tests/*.test.mjs",
+    "test": "pnpm build && node --test --import ./tests/register-loader.mjs tests/*.test.mjs",
     "build:release": "node ../../scripts/clean-dist.mjs && tsc --sourceMap false --declarationMap false && node scripts/copy-assets.mjs"
   },
   "peerDependencies": {
