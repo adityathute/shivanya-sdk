@@ -7,9 +7,15 @@ import type {
 } from "./Drawer.types";
 import { DRAWER_DEFAULTS } from "./config";
 
+type DrawerResolvedProps = Omit<import("./Drawer.types").DrawerProps, keyof typeof DRAWER_DEFAULTS> & {
+  -readonly [K in keyof typeof DRAWER_DEFAULTS]: K extends keyof import("./Drawer.types").DrawerProps
+    ? Exclude<import("./Drawer.types").DrawerProps[K], undefined> | (typeof DRAWER_DEFAULTS)[K]
+    : (typeof DRAWER_DEFAULTS)[K];
+};
+
 export function getDrawerProps(
   props: Partial<import("./Drawer.types").DrawerProps> = {},
-) {
+): DrawerResolvedProps {
   return {
     ...DRAWER_DEFAULTS,
     ...props,

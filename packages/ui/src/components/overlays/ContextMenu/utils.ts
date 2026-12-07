@@ -6,9 +6,15 @@ import type {
 } from "./ContextMenu.types";
 import { CONTEXT_MENU_DEFAULTS } from "./config";
 
+type ContextMenuResolvedProps = Omit<import("./ContextMenu.types").ContextMenuProps, keyof typeof CONTEXT_MENU_DEFAULTS> & {
+  -readonly [K in keyof typeof CONTEXT_MENU_DEFAULTS]: K extends keyof import("./ContextMenu.types").ContextMenuProps
+    ? Exclude<import("./ContextMenu.types").ContextMenuProps[K], undefined> | (typeof CONTEXT_MENU_DEFAULTS)[K]
+    : (typeof CONTEXT_MENU_DEFAULTS)[K];
+};
+
 export function getContextMenuProps(
   props: Partial<import("./ContextMenu.types").ContextMenuProps> = {},
-) {
+): ContextMenuResolvedProps {
   return {
     ...CONTEXT_MENU_DEFAULTS,
     ...props,

@@ -1,5 +1,11 @@
 import { pieChartDefaultProps,pieChartLegendPositions,pieChartSizes,pieChartStates } from "./config";import type { PieChartDatum,PieChartProps,PieChartSegment } from "./PieChart.types";
-export function getPieChartProps(props:PieChartProps={}){return {...pieChartDefaultProps,...props}}
+type PieChartResolvedProps = Omit<import("./PieChart.types").PieChartProps, keyof typeof pieChartDefaultProps> & {
+  -readonly [K in keyof typeof pieChartDefaultProps]: K extends keyof import("./PieChart.types").PieChartProps
+    ? Exclude<import("./PieChart.types").PieChartProps[K], undefined> | (typeof pieChartDefaultProps)[K]
+    : (typeof pieChartDefaultProps)[K];
+};
+
+export function getPieChartProps(props:PieChartProps={}): PieChartResolvedProps {return {...pieChartDefaultProps,...props}}
 export function getPieChartSize(size:PieChartProps["size"]="md"){return pieChartSizes[size??"md"]??pieChartSizes.md}
 export function getPieChartState(state:PieChartProps["state"]="default"){return state??pieChartStates.default}
 export function getLegendPosition(position:PieChartProps["legendPosition"]="bottom"){return pieChartLegendPositions[position??"bottom"]??"bottom"}

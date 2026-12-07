@@ -6,9 +6,15 @@ import type {
 } from "./CommandPalette.types";
 import { COMMAND_PALETTE_DEFAULTS } from "./config";
 
+type CommandPaletteResolvedProps = Omit<import("./CommandPalette.types").CommandPaletteProps, keyof typeof COMMAND_PALETTE_DEFAULTS> & {
+  -readonly [K in keyof typeof COMMAND_PALETTE_DEFAULTS]: K extends keyof import("./CommandPalette.types").CommandPaletteProps
+    ? Exclude<import("./CommandPalette.types").CommandPaletteProps[K], undefined> | (typeof COMMAND_PALETTE_DEFAULTS)[K]
+    : (typeof COMMAND_PALETTE_DEFAULTS)[K];
+};
+
 export function getCommandPaletteProps(
   props: Partial<import("./CommandPalette.types").CommandPaletteProps> = {},
-) {
+): CommandPaletteResolvedProps {
   return {
     ...COMMAND_PALETTE_DEFAULTS,
     ...props,

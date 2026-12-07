@@ -7,9 +7,15 @@ import type {
 } from "./Sheet.types";
 import { SHEET_DEFAULTS } from "./config";
 
+type SheetResolvedProps = Omit<import("./Sheet.types").SheetProps, keyof typeof SHEET_DEFAULTS> & {
+  -readonly [K in keyof typeof SHEET_DEFAULTS]: K extends keyof import("./Sheet.types").SheetProps
+    ? Exclude<import("./Sheet.types").SheetProps[K], undefined> | (typeof SHEET_DEFAULTS)[K]
+    : (typeof SHEET_DEFAULTS)[K];
+};
+
 export function getSheetProps(
   props: Partial<import("./Sheet.types").SheetProps> = {},
-) {
+): SheetResolvedProps {
   return {
     ...SHEET_DEFAULTS,
     ...props,

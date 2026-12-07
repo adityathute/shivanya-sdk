@@ -1,6 +1,12 @@
 import { donutChartDefaultColors, donutChartDefaultProps, donutChartSizes, donutChartStates } from "./config";
 import type { DonutChartDatum, DonutChartProps, DonutChartSegment } from "./DonutChart.types";
-export function getDonutChartProps(props: DonutChartProps = {}) { return { ...donutChartDefaultProps, ...props } }
+type DonutChartResolvedProps = Omit<import("./DonutChart.types").DonutChartProps, keyof typeof donutChartDefaultProps> & {
+  -readonly [K in keyof typeof donutChartDefaultProps]: K extends keyof import("./DonutChart.types").DonutChartProps
+    ? Exclude<import("./DonutChart.types").DonutChartProps[K], undefined> | (typeof donutChartDefaultProps)[K]
+    : (typeof donutChartDefaultProps)[K];
+};
+
+export function getDonutChartProps(props: DonutChartProps = {}): DonutChartResolvedProps { return { ...donutChartDefaultProps, ...props } }
 export function getChartSize(size: DonutChartProps["size"] = "md") { return donutChartSizes[size ?? "md"] ?? donutChartSizes.md }
 export function isLoading(state: DonutChartProps["state"]) { return state === donutChartStates.loading }
 export function isEmpty(state: DonutChartProps["state"], data?: DonutChartDatum[]) { return state === donutChartStates.empty || !Array.isArray(data) || data.length === 0 }
