@@ -10,6 +10,7 @@
 @import "./HelperText/HelperText.css";
 @import "./Label/Label.css";
 @import "./NumberInput/NumberInput.css";
+@import "./form-control.css";
 @import "./OtpInput/OtpInput.css";
 @import "./PasswordInput/PasswordInput.css";
 @import "./Radio/Radio.css";

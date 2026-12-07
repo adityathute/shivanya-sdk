@@ -9,10 +9,6 @@
   overflow-y: hidden;
 }
 
-.shivanya-table-wrapper.has-max-height {
-  overflow: auto;
-}
-
 .shivanya-table {
   width: 100%;
   min-width: 0;

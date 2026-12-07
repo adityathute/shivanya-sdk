@@ -53,13 +53,6 @@
   background: var(--shivanya-color-border);
 }
 
-.shivanya-login-google {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-}
-
 .shivanya-login-google-icon {
   display: inline-flex;
   align-items: center;

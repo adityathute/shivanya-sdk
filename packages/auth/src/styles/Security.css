@@ -106,10 +106,6 @@
   border-color: var(--shivanya-color-danger);
 }
 
-.shivanya-security-delete-header {
-  gap: 5px;
-}
-
 .shivanya-security-delete-content {
   display: flex;
   align-items: flex-start;
@@ -125,10 +121,6 @@
   align-items: flex-start;
   gap: 10px;
   min-width: 0;
-}
-
-.shivanya-security-delete-description > * {
-  margin: 0;
 }
 
 .shivanya-security-deletion-status {
