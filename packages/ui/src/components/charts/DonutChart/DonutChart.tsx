@@ -330,4 +330,4 @@ function DonutChart(
 
 DonutChart.displayName = "DonutChart";
 
-export default memo(forwardRef(DonutChart));
+export default /*#__PURE__*/ memo(/*#__PURE__*/ forwardRef(DonutChart));

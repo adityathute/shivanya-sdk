@@ -1,4 +1,4 @@
-export const DEFAULT_PADDING = Object.freeze({ top: 48, right: 0, bottom: 24, left: 0 });
+export const DEFAULT_PADDING = /*#__PURE__*/ Object.freeze({ top: 48, right: 0, bottom: 24, left: 0 });
 export const DEFAULT_ROW_HEIGHT = 44;
 export const DEFAULT_MIN_HEIGHT = 180;
 export const DEFAULT_LABEL_WIDTH = 88;

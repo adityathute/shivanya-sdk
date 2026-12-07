@@ -15,7 +15,15 @@ test("small SDK consumer retains selected exports and CSS; reports unused module
       write: false,
       minify: true,
       cssCodeSplit: false,
-      rollupOptions: { input },
+      rolldownOptions: {
+        input,
+        onLog(level, log, handler) {
+          // This probe is a browser-only bundle, not an RSC library build.
+          if (level === "warn" && log.code === "MODULE_LEVEL_DIRECTIVE" &&
+              log.message.includes("use client")) return;
+          handler(level, log);
+        },
+      },
     },
   });
   const outputs = (Array.isArray(result) ? result : [result]).flatMap(item => item.output);
