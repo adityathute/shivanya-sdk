@@ -1,0 +1,2 @@
+# Keep generated icon exports consistent across Windows and Linux.
+packages/ui/src/icons/icons/index.ts text eol=lf
