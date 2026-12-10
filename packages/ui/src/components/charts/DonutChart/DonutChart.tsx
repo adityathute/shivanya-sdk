@@ -65,6 +65,14 @@ function DonutChart(
     onSegmentClick,
     onSegmentHover,
     onAnimationEnd,
+    // Reserved chart options are not HTML attributes. Keep them off the DOM.
+    padAngle: _padAngle,
+    cornerRadius: _cornerRadius,
+    endAngle: _endAngle,
+    showLabels: _showLabels,
+    labelPosition: _labelPosition,
+    tooltipPosition: _tooltipPosition,
+    tooltipFormatter: _tooltipFormatter,
     ...rest
   } = merged;
 
