@@ -41,6 +41,7 @@ export function AuthProvider({
     () => new AuthClient(config),
     [
       config.baseUrl,
+      config.getRegistrationLanguage,
       config.apiPrefix,
       config.mode,
       config.authUrl,

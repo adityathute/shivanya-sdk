@@ -46,6 +46,8 @@ export type AuthFeature =
   | "account";
 
 export interface AuthConfig {
+  /** Read at signup time, so a language change does not reset the auth session. */
+  getRegistrationLanguage?: () => Language | null | undefined;
   baseUrl: string;
   apiPrefix?: string;
   mode?: AuthMode;
@@ -66,6 +68,7 @@ export interface AuthTokenResponse {
 }
 
 export interface RegisterInput {
+  language?: Language;
   first_name: string;
   last_name?: string;
   email: string;

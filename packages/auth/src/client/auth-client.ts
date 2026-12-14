@@ -70,6 +70,7 @@ type GoogleVerificationPurpose =
   | "verify-cancel";
 
 export class AuthClient {
+  private readonly getRegistrationLanguage?: AuthConfig["getRegistrationLanguage"];
   private readonly baseUrl: string;
   private readonly apiPrefix: string;
   private readonly mode: NonNullable<AuthConfig["mode"]>;
@@ -83,6 +84,7 @@ export class AuthClient {
   private refreshPromise: Promise<boolean> | null = null;
 
   constructor(config: AuthConfig) {
+    this.getRegistrationLanguage = config.getRegistrationLanguage;
     this.baseUrl = trimUrl(config.baseUrl);
     this.apiPrefix = `/${(config.apiPrefix ?? "api/v1").replace(/^\/+|\/+$/g, "")}`;
     this.mode = config.mode ?? "cookie";
@@ -207,8 +209,14 @@ export class AuthClient {
     return this.getCurrentUser();
   }
 
+  private registrationLanguage(explicit?: Language) {
+    const value = explicit ?? this.getRegistrationLanguage?.();
+    return value === "en" || value === "mr" || value === "hi" ? value : undefined;
+  }
+
   async register(input: RegisterInput) {
-    return this.request<{ id: string; email: string }>("auth/register/", this.json(input));
+    const language = this.registrationLanguage(input.language);
+    return this.request<{ id: string; email: string }>("auth/register/", this.json({ ...input, language }));
   }
 
   async logout() {
@@ -512,6 +520,8 @@ export class AuthClient {
 
   googleStartUrl(next?: string) {
     const url = new URL(`${this.baseUrl}${this.apiPrefix}/auth/google/start/`);
+    const language = this.registrationLanguage();
+    if (language) url.searchParams.set("language", language);
     if (next) url.searchParams.set("next", next);
     url.searchParams.set("mode", this.mode);
     return url.toString();

@@ -379,3 +379,26 @@ test("builds the Google start URL with the optional next location", () => {
     "https://api.example.com/api/v2/auth/google/start/?next=https%3A%2F%2Fapp.example.com%2Faccount&mode=cookie",
   );
 });
+
+test("email and Google registration read the current language without changing existing logins", async () => {
+  const bodies = [];
+  globalThis.fetch = async (_url, init) => {
+    bodies.push(JSON.parse(init.body));
+    return jsonResponse({ data: { id: "1" } });
+  };
+  let language = "mr";
+  const client = new AuthClient({
+    baseUrl: "https://example.test", mode: "token",
+    getRegistrationLanguage: () => language,
+  });
+  await client.register({ email: "a@example.test" });
+  assert.equal(bodies[0].language, "mr");
+  language = "hi";
+  assert.equal(new URL(client.googleStartUrl()).searchParams.get("language"), "hi");
+  await client.register({ language: "en" });
+  assert.equal(bodies[1].language, "en");
+  language = "invalid";
+  assert.equal(new URL(client.googleStartUrl()).searchParams.has("language"), false);
+  await client.register({});
+  assert.equal("language" in bodies[2], false);
+});
