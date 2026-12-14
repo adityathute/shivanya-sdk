@@ -2,7 +2,7 @@ name: SDK CI
 
 on:
   push:
-    branches: ["Master", "test/**"]
+    branches: ["Master", "sdk-v2", "test/**"]
   pull_request:
 
 jobs:
@@ -23,4 +23,6 @@ jobs:
 
       - run: pnpm install --frozen-lockfile
       - run: pnpm -r build
-      - run: pnpm --filter shivanya-auth test
+      - run: pnpm run test
+
+      - run: pnpm run build:release
