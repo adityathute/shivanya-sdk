@@ -91,7 +91,7 @@ export function Security() {
   } | null>(null);
   const [statusAttempt, setStatusAttempt] = useState(0);
   const [googleCallbackPending, setGoogleCallbackPending] = useState(false);
-  const statusIsCurrent = passwordStatus?.client === client && passwordStatus?.userId === userId;
+  const statusIsCurrent = passwordStatus !== null && passwordStatus.client === client && passwordStatus.userId === userId;
   const hasPassword = statusIsCurrent ? passwordStatus.value : null;
   const passwordStatusError = statusIsCurrent && passwordStatus.error;
   const securityReady = hasPassword !== null && !googleCallbackPending;
