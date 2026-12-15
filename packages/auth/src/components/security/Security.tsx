@@ -7,6 +7,7 @@ import {
   ErrorMessage,
   PasswordInput,
   ShieldCheckIcon,
+  Skeleton,
   Typography,
   DeleteIcon,
 } from "shivanya-ui";
@@ -14,6 +15,58 @@ import {
 import { useAuth } from "../../hooks/useAuth";
 import { useAuthAction } from "../../hooks/useAuthAction";
 import { AuthMessage } from "../shared/AuthMessage";
+
+function SecuritySkeleton({ deletionScheduled }: { deletionScheduled: boolean }) {
+  return (
+    <div className="shivanya-security-loading" role="status" aria-label="Loading security settings" aria-busy="true">
+      <section className="shivanya-security-card shivanya-security-password-card">
+        <div className="shivanya-security-card-header">
+          <Skeleton width={150} height={18} />
+          <Skeleton width="85%" height={13} />
+        </div>
+        <div className="shivanya-security-fields">
+          {[0, 1, 2].map(index => (
+            <div className="shivanya-security-field" key={index}>
+              <Skeleton width={index === 2 ? 170 : 125} height={16} />
+              <Skeleton variant="rounded" width="100%" height={40} />
+              {index === 1 && <Skeleton width={135} height={13} />}
+            </div>
+          ))}
+        </div>
+        <div className="shivanya-security-actions">
+          <Skeleton variant="rounded" className="shivanya-security-skeleton-action" height={40} />
+        </div>
+      </section>
+      <section className={`shivanya-security-card ${deletionScheduled ? "shivanya-security-deletion-scheduled" : "shivanya-security-danger"}`}>
+        <div className="shivanya-security-card-header shivanya-security-delete-header">
+          <Skeleton width={145} height={18} />
+          <Skeleton width="95%" height={13} />
+          <Skeleton width="70%" height={13} />
+        </div>
+        {deletionScheduled ? (
+          <div className="shivanya-security-deletion-status">
+            <Skeleton variant="circular" width={34} height={34} />
+            <div className="shivanya-security-deletion-status-content">
+              <Skeleton width="80%" height={18} />
+              <Skeleton width="100%" height={13} />
+              <Skeleton width="65%" height={13} />
+              <Skeleton variant="rounded" className="shivanya-security-skeleton-action" height={40} />
+            </div>
+          </div>
+        ) : (
+          <div className="shivanya-security-delete-content">
+            <div className="shivanya-security-delete-description">
+              <Skeleton variant="rounded" width="100%" height={40} />
+            </div>
+            <div className="shivanya-security-actions">
+              <Skeleton variant="rounded" className="shivanya-security-skeleton-action" height={40} />
+            </div>
+          </div>
+        )}
+      </section>
+    </div>
+  );
+}
 
 export function Security() {
   const { client, logout, clearAuth, user, refreshUser } = useAuth();
@@ -29,7 +82,19 @@ export function Security() {
   const [deletionPassword, setDeletionPassword] = useState("");
   const [deletionVerificationToken, setDeletionVerificationToken] =
     useState("");
-  const [hasPassword, setHasPassword] = useState<boolean | null>(null);
+  const userId = user?.id;
+  const [passwordStatus, setPasswordStatus] = useState<{
+    client: typeof client;
+    userId: typeof userId;
+    value: boolean | null;
+    error: boolean;
+  } | null>(null);
+  const [statusAttempt, setStatusAttempt] = useState(0);
+  const [googleCallbackPending, setGoogleCallbackPending] = useState(false);
+  const statusIsCurrent = passwordStatus?.client === client && passwordStatus?.userId === userId;
+  const hasPassword = statusIsCurrent ? passwordStatus.value : null;
+  const passwordStatusError = statusIsCurrent && passwordStatus.error;
+  const securityReady = hasPassword !== null && !googleCallbackPending;
   const [verificationToken, setVerificationToken] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [confirmNewPassword, setConfirmNewPassword] = useState("");
@@ -78,20 +143,31 @@ export function Security() {
   useEffect(() => {
     let active = true;
 
+    setPasswordStatus(null);
     void client
       .getConnections()
       .then((value) => {
-        if (active) setHasPassword(value.has_password);
+        if (!active) return;
+        if (typeof value.has_password !== "boolean") {
+          setPasswordStatus({ client, userId, value: null, error: true });
+          return;
+        }
+        setPasswordStatus({ client, userId, value: value.has_password, error: false });
       })
       .catch(() => {
-        if (active) setHasPassword(true);
+        if (active) setPasswordStatus({ client, userId, value: null, error: true });
       });
 
+    return () => { active = false; };
+  }, [client, userId, statusAttempt]);
+
+  useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const googleCode = params.get("google_code");
     const googleAction = params.get("google_action");
 
     if (googleCode) {
+      setGoogleCallbackPending(true);
       params.delete("google_code");
       params.delete("google_action");
 
@@ -115,8 +191,6 @@ export function Security() {
       void client
         .verifyGooglePassword(googleCode)
         .then(async (result) => {
-          setHasPassword(false);
-
           if (googleAction === "delete") {
             setDeletionGoogleError(null);
           } else if (googleAction === "cancel") {
@@ -171,15 +245,13 @@ export function Security() {
         .finally(() => {
           setPasswordSetupLoading(false);
           setDeleteGoogleLoading(false);
+          setGoogleCallbackPending(false);
         });
     }
-
-    return () => {
-      active = false;
-    };
   }, [client]);
 
   const verifyGoogleForPassword = async () => {
+    if (!securityReady || hasPassword !== false) return;
     setAuthMessage(null);
     setPasswordSetupError(null);
     setPasswordSetupLoading(true);
@@ -242,6 +314,7 @@ export function Security() {
   };
 
   const submitCreatePassword = async () => {
+    if (!securityReady || hasPassword !== false || !verificationToken) return;
     setAuthMessage(null);
     setPasswordSetupError(null);
     setPasswordSetupSuccess(null);
@@ -267,7 +340,7 @@ export function Security() {
         confirm_password: confirmNewPassword,
       });
 
-      setHasPassword(true);
+      setPasswordStatus({ client, userId, value: true, error: false });
       setPasswordSetupSuccess(
         "Password created successfully. You can now sign in with your email and password.",
       );
@@ -289,6 +362,7 @@ export function Security() {
   };
 
   const cancelDeletion = async () => {
+    if (!securityReady) return;
     try {
       if (!hasPassword) {
         await startGoogleVerification("verify-cancel");
@@ -360,6 +434,7 @@ export function Security() {
   };
 
   const submitPassword = async () => {
+    if (!securityReady || hasPassword !== true) return;
     try {
       await changePassword.run();
       setCurrent("");
@@ -370,6 +445,7 @@ export function Security() {
   };
 
   const verifyDeletionPassword = async () => {
+    if (!securityReady) return;
     if (!hasPassword) {
       await startGoogleVerification("verify-delete");
       return;
@@ -382,15 +458,19 @@ export function Security() {
   };
 
   const scheduleDeletion = async () => {
+    if (!securityReady) return;
     try {
-      if (hasPassword) {
+      if (hasPassword && !deletionVerificationToken) {
         await deletion.run();
-      } else {
+      } else if (deletionVerificationToken) {
         await client.deleteAccount({
           verification_token: deletionVerificationToken,
         });
+      } else {
+        return;
       }
 
+      setDeletionVerificationToken("");
       setDeleteConfirmOpen(false);
       setDeletionPassword("");
       await logout();
@@ -426,7 +506,22 @@ export function Security() {
           />
         )}
 
-        {hasPassword !== null && (
+        {!securityReady ? (
+          passwordStatusError && !googleCallbackPending ? (
+            <section className="shivanya-security-card">
+              <ErrorMessage size="sm" variant="error">
+                Unable to load security settings. Please try again.
+              </ErrorMessage>
+              <div className="shivanya-security-actions">
+                <Button onClick={() => {
+                  setPasswordStatus(null);
+                  setStatusAttempt(attempt => attempt + 1);
+                }}>Retry</Button>
+              </div>
+            </section>
+          ) : <SecuritySkeleton deletionScheduled={deletionScheduled} />
+        ) : (
+          <>
           <section className="shivanya-security-card shivanya-security-password-card">
             <div className="shivanya-security-card-topline">
               <div className="shivanya-security-card-header">
@@ -564,7 +659,6 @@ export function Security() {
               </>
             )}
           </section>
-        )}
 
         <section
           className={`shivanya-security-card ${
@@ -725,10 +819,12 @@ export function Security() {
             </div>
           )}
         </section>
+          </>
+        )}
       </div>
 
       <ConfirmDialog
-        open={deleteConfirmOpen}
+        open={securityReady && deleteConfirmOpen}
         title="Schedule account deletion"
         message="Are you sure you want to schedule your account for deletion? Your account will be scheduled for deletion and can be restored before the deletion period ends."
         confirmText="Schedule deletion"
@@ -737,6 +833,7 @@ export function Security() {
         size="md"
         onCancel={() => {
           setDeleteConfirmOpen(false);
+          setDeletionVerificationToken("");
         }}
         onConfirm={scheduleDeletion}
       />
