@@ -330,3 +330,32 @@
     width: auto;
   }
 }
+
+/* Use the real Security card layout while account capabilities load. */
+.shivanya-security-loading {
+  display: flex;
+  flex-direction: column;
+  gap: inherit;
+  min-width: 0;
+}
+
+.shivanya-security-loading .shivanya-security-skeleton-action {
+  width: 180px;
+  max-width: 100%;
+  flex-shrink: 0;
+}
+
+.shivanya-security-loading .shivanya-security-delete-content .shivanya-security-skeleton-action {
+  width: 190px;
+}
+
+.shivanya-security-loading .shivanya-security-deletion-status-content {
+  width: 100%;
+}
+
+@media (max-width: 700px) {
+  .shivanya-security-loading .shivanya-security-skeleton-action,
+  .shivanya-security-loading .shivanya-security-delete-content .shivanya-security-skeleton-action {
+    width: 100%;
+  }
+}
