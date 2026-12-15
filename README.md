@@ -27,11 +27,11 @@ Clone the repository and enter it:
 ```bash
 git clone https://github.com/adityathute/shivanya-sdk.git
 cd shivanya-sdk
-git checkout auth-v2
+git checkout auth-dev
 pnpm install
 ```
 
-The `auth-v2` branch contains the current V2 authentication work. Do not use this branch as a production release until the V2 tests and integration checks have passed.
+The `auth-dev` branch contains the current V2 authentication work. Do not use this branch as a production release until the V2 tests and integration checks have passed.
 
 ## Build
 

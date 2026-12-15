@@ -2,7 +2,7 @@ name: SDK CI
 
 on:
   push:
-    branches: ["Master", "sdk-v2", "test/**"]
+    branches: ["Master", "sdk-dev", "test/**"]
   pull_request:
 
 jobs:
