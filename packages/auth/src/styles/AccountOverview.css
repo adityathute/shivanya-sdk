@@ -59,10 +59,21 @@
     transform 0.18s ease;
 }
 
-.shivanya-account-overview-grid button:hover {
-  border-color: var(--shivanya-color-primary);
-  background: var(--shivanya-color-surface-hover);
-  transform: translateY(-1px);
+/* Touch browsers can retain :hover after a tap or after returning to Overview.
+   Only apply hover feedback on devices with a hover-capable primary pointer. */
+@media (hover: hover) and (pointer: fine) {
+  .shivanya-account-overview-grid button:hover {
+    border-color: var(--shivanya-color-primary);
+    background: var(--shivanya-color-surface-hover);
+    transform: translateY(-1px);
+  }
+}
+
+@media (hover: none), (pointer: coarse) {
+  .shivanya-account-overview-grid button:active {
+    border-color: var(--shivanya-color-primary);
+    background: var(--shivanya-color-surface-hover);
+  }
 }
 
 .shivanya-account-overview-grid button:focus-visible {
