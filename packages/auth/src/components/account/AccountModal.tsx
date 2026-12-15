@@ -98,6 +98,40 @@ export function AccountModal({
       onClose={close}
       closeOnEscape={!menuOpen}
       title="Account"
+      aria-label="Account"
+      headerContent={(
+          <div className="shivanya-account-mobile-navigation">
+            <Dropdown
+              size="sm"
+              placement="bottomStart"
+              open={menuOpen}
+              onOpenChange={setMenuOpen}
+              closeOnSelect
+              closeOnEscape
+              closeOnOutsideClick
+            >
+              <DropdownTrigger aria-label={`Account section: ${current.label}`}>
+                <span className="shivanya-account-current-view">
+                  <CurrentIcon size="sm" />
+                  {current.label}
+                </span>
+              </DropdownTrigger>
+              <DropdownContent aria-label="Account sections">
+                {navigation.map(({ view: target, label, Icon }) => (
+                  <DropdownItem
+                    key={target}
+                    icon={<Icon size="sm" />}
+                    active={view === target}
+                    aria-current={view === target ? "page" : undefined}
+                    onClick={() => navigate(target)}
+                  >
+                    {label}
+                  </DropdownItem>
+                ))}
+              </DropdownContent>
+            </Dropdown>
+          </div>
+      )}
       size="xl"
       radius="md"
       closeOnOverlayClick
@@ -118,37 +152,6 @@ export function AccountModal({
             ))}
           </Sidebar>
         </aside>
-        <div className="shivanya-account-mobile-navigation">
-          <Dropdown
-            size="sm"
-            placement="bottomEnd"
-            open={menuOpen}
-            onOpenChange={setMenuOpen}
-            closeOnSelect
-            closeOnEscape
-            closeOnOutsideClick
-          >
-            <DropdownTrigger aria-label={`Account section: ${current.label}`}>
-              <span className="shivanya-account-current-view">
-                <CurrentIcon size="sm" />
-                {current.label}
-              </span>
-            </DropdownTrigger>
-            <DropdownContent aria-label="Account sections">
-              {navigation.map(({ view: target, label, Icon }) => (
-                <DropdownItem
-                  key={target}
-                  icon={<Icon size="sm" />}
-                  active={view === target}
-                  aria-current={view === target ? "page" : undefined}
-                  onClick={() => navigate(target)}
-                >
-                  {label}
-                </DropdownItem>
-              ))}
-            </DropdownContent>
-          </Dropdown>
-        </div>
 
         <main className="shivanya-account-content">
           {content}
