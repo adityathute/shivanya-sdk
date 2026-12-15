@@ -73,7 +73,7 @@
 
   .shivanya-account-layout {
     grid-template-columns: 1fr;
-    grid-template-rows: auto minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
     min-height: 0;
     margin: -20px;
     overflow: hidden;
@@ -83,16 +83,26 @@
     display: none;
   }
 
-  .shivanya-account-mobile-navigation {
+  .shivanya-account-modal > .shivanya-modal-header {
     position: relative;
     z-index: 2;
-    isolation: isolate;
+    gap: var(--shivanya-space-2);
+  }
+
+  .shivanya-account-modal > .shivanya-modal-header > .shivanya-modal-title {
+    display: none;
+  }
+
+  .shivanya-account-mobile-navigation {
     display: flex;
-    justify-content: flex-end;
     align-items: center;
     min-width: 0;
-    padding: var(--shivanya-space-2) var(--shivanya-space-4);
-    border-bottom: 1px solid var(--shivanya-color-border);
+    max-width: 100%;
+  }
+
+  .shivanya-account-mobile-navigation .dropdown {
+    min-width: 0;
+    max-width: 100%;
   }
 
   .shivanya-account-mobile-navigation .dropdownTrigger {
@@ -136,7 +146,7 @@
   .shivanya-account-mobile-navigation .dropdownContent {
     min-width: min(190px, calc(100vw - 88px));
     max-width: calc(100vw - 88px);
-    max-height: min(320px, calc(100dvh - 220px));
+    max-height: min(320px, calc(100dvh - 150px));
     overflow-y: auto;
     background: var(--shivanya-color-modal-background);
     opacity: 1;
