@@ -10,6 +10,7 @@ export const Modal = forwardRef<HTMLDivElement, ModalProps>(function Modal(
   {
     open = false,
     title,
+    headerContent,
     footer,
     closable = true,
     centered = true,
@@ -94,9 +95,10 @@ export const Modal = forwardRef<HTMLDivElement, ModalProps>(function Modal(
         role="dialog"
         aria-modal="true"
       >
-        {(title || closable) && (
+        {(title || headerContent || closable) && (
           <div className="shivanya-modal-header">
             {title && <h2 className="shivanya-modal-title">{title}</h2>}
+            {headerContent}
 
             {closable && (
               <IconButton
