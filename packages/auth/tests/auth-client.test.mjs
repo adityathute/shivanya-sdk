@@ -186,6 +186,84 @@ test("refreshes once after an authenticated request receives 401", async () => {
   assert.equal(calls[2].options.headers.get("X-CSRFToken"), "csrf-value");
 });
 
+test("guest probe avoids protected account and refresh calls", async () => {
+  const calls = [];
+  globalThis.fetch = async (url, options) => {
+    calls.push({ url, options });
+    return jsonResponse({ has_session_credentials: false });
+  };
+  const client = new AuthClient({
+    baseUrl: "https://api.example.com",
+    sessionProbePath: "auth/session-availability/",
+  });
+  assert.equal(await client.getOptionalCurrentUser(), null);
+  assert.equal(calls.length, 1);
+  assert.ok(calls[0].url.endsWith("/auth/session-availability/"));
+  assert.equal(calls[0].options.credentials, "include");
+  assert.equal(calls[0].options.cache, "no-store");
+});
+
+test("cookie presence still requires real account validation and refresh", async () => {
+  const calls = [];
+  globalThis.document = { cookie: "csrftoken=csrf-value" };
+  globalThis.fetch = async (url, options) => {
+    calls.push({ url, options });
+    if (url.endsWith("/auth/session-availability/"))
+      return jsonResponse({ has_session_credentials: true });
+    if (url.endsWith("/auth/refresh/")) return jsonResponse({ success: true });
+    if (calls.filter(call => call.url.endsWith("/auth/me/")).length === 1)
+      return jsonResponse({ detail: "Expired session." }, 401);
+    return jsonResponse({ id: "u1", email: "user@example.com" });
+  };
+  const client = new AuthClient({
+    baseUrl: "https://api.example.com",
+    sessionProbePath: "auth/session-availability/",
+  });
+  assert.equal((await client.getOptionalCurrentUser()).id, "u1");
+  assert.deepEqual(calls.map(call => new URL(call.url).pathname), [
+    "/api/v1/auth/session-availability/", "/api/v1/auth/me/",
+    "/api/v1/auth/refresh/", "/api/v1/auth/me/",
+  ]);
+  assert.equal(calls[2].options.headers.get("X-CSRFToken"), "csrf-value");
+});
+
+test("unavailable or malformed probe preserves legacy account validation", async () => {
+  for (const probe of [
+    () => jsonResponse({}, 404),
+    () => jsonResponse({ has_session_credentials: "false" }),
+  ]) {
+    const calls = [];
+    globalThis.fetch = async (url) => {
+      calls.push(url);
+      return url.endsWith("/auth/session-availability/")
+        ? probe() : jsonResponse({ id: "u1", email: "user@example.com" });
+    };
+    const client = new AuthClient({
+      baseUrl: "https://api.example.com",
+      sessionProbePath: "auth/session-availability/",
+    });
+    assert.equal((await client.getOptionalCurrentUser()).id, "u1");
+    assert.equal(calls.length, 2);
+    assert.ok(calls[1].endsWith("/auth/me/"));
+  }
+});
+
+test("strict current-user calls and default clients do not use guest probe", async () => {
+  const calls = [];
+  globalThis.fetch = async (url) => {
+    calls.push(url);
+    return jsonResponse({ id: "u1", email: "user@example.com" });
+  };
+  const client = new AuthClient({
+    baseUrl: "https://api.example.com",
+    sessionProbePath: "auth/session-availability/",
+  });
+  const legacy = new AuthClient({ baseUrl: "https://api.example.com" });
+  assert.equal((await client.getCurrentUser()).id, "u1");
+  assert.equal((await legacy.getOptionalCurrentUser()).id, "u1");
+  assert.ok(calls.every(url => url.endsWith("/auth/me/")));
+});
+
 test("does not refresh a failed login request", async () => {
   const calls = [];
 

@@ -79,6 +79,7 @@ export class AuthClient {
   private readonly csrfHeaderName: string;
   private readonly credentials: RequestCredentials;
   private readonly tokenRefreshPath: string;
+  private readonly sessionProbePath?: string;
   private readonly tokenStorage: AuthTokenStorage;
   private csrfToken: string | null = null;
   private refreshPromise: Promise<boolean> | null = null;
@@ -93,6 +94,7 @@ export class AuthClient {
     this.csrfHeaderName = config.csrfHeaderName ?? "X-CSRFToken";
     this.credentials = config.credentials ?? (this.mode === "cookie" ? "include" : "omit");
     this.tokenRefreshPath = config.tokenRefreshPath ?? "auth/refresh/";
+    this.sessionProbePath = config.sessionProbePath;
     this.tokenStorage = config.tokenStorage ?? new SessionAuthTokenStorage();
   }
 
@@ -268,6 +270,21 @@ export class AuthClient {
 
   async getCurrentUser() {
     return this.request<AuthUser>("auth/me/");
+  }
+
+  /** Guest-aware startup/resume only. Strict account requests keep their existing semantics. */
+  async getOptionalCurrentUser(): Promise<AuthUser | null> {
+    if (this.mode === "cookie" && this.sessionProbePath) {
+      try {
+        const hint = await this.request<{ has_session_credentials?: boolean }>(
+          this.sessionProbePath, { cache: "no-store" }, false,
+        );
+        if (hint?.has_session_credentials === false) return null;
+      } catch {
+        // Older or unavailable probe: preserve ordinary session validation and refresh.
+      }
+    }
+    return this.getCurrentUser();
   }
 
   async verifyEmail(token: string) {

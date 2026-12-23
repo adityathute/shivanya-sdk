@@ -50,6 +50,7 @@ export function AuthProvider({
       config.credentials,
       config.tokenStorage,
       config.tokenRefreshPath,
+      config.sessionProbePath,
     ],
   );
   const [user, setUser] = useState<AuthUser | null>(null);
@@ -61,7 +62,7 @@ export function AuthProvider({
 
   const refreshUser = useCallback(async () => {
     try {
-      const nextUser = await client.getCurrentUser();
+      const nextUser = await client.getOptionalCurrentUser();
       setUser(nextUser);
       return nextUser;
     } catch {
@@ -85,7 +86,7 @@ export function AuthProvider({
           await client.completeGoogleRedirect(exchangeCode);
         }
 
-        const nextUser = await client.getCurrentUser();
+        const nextUser = await client.getOptionalCurrentUser();
         if (active) setUser(nextUser);
       } catch {
         if (active) {

@@ -57,6 +57,8 @@ export interface AuthConfig {
   credentials?: RequestCredentials;
   tokenStorage?: import("./token-storage").AuthTokenStorage;
   tokenRefreshPath?: string;
+  /** Opt-in cookie credential-presence endpoint; never a substitute for authentication. */
+  sessionProbePath?: string;
 }
 
 export interface AuthTokenResponse {
