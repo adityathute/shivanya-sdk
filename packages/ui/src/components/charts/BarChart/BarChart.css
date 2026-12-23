@@ -54,3 +54,8 @@
     animation: none;
   }
 }
+
+/* Datum-specific tooltip, independent of the chart's accessible title. */
+.shivanya-bar-chart .shivanya-chart-tooltip { position:absolute; z-index:2; pointer-events:none; box-sizing:border-box; max-width:min(280px,100%); padding:8px 12px; border:1px solid var(--shivanya-color-border); border-radius:8px; background:var(--shivanya-color-background,#fff); color:var(--shivanya-color-text-primary,#132642); box-shadow:0 3px 12px #0002; font-size:12px; line-height:1.45; overflow-wrap:anywhere; }
+.shivanya-bar-chart .shivanya-chart-tooltip strong { display:block; margin-bottom:3px; }
+.shivanya-bar-chart [data-bar-index]:focus-visible { outline:2px solid currentColor; outline-offset:2px; }
