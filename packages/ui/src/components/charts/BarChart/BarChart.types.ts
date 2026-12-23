@@ -9,6 +9,8 @@ export type BarChartSize = "xs" | "sm" | "md" | "lg" | "xl";
 export interface BarChartDatum {
   id?: string | number;
   label?: string;
+  /** Full label for tooltips when the visible label is shortened. */
+  tooltipLabel?: string;
   name?: string;
   value?: number | string;
   type?: BarChartValueType;
