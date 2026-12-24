@@ -20,8 +20,8 @@
   /*
    * Font file bundled with the SDK.
    */
-  src: url("../assets/fonts/Outfit-VariableFont_wght.ttf")
-    format("truetype");
+  src: url("../assets/fonts/Outfit-VariableFont_wght.woff2") format("woff2"),
+    url("../assets/fonts/Outfit-VariableFont_wght.ttf") format("truetype");
 
   /*
    * This font file contains the normal (non-italic) style.
